@@ -98,3 +98,78 @@ GROUP BY customers.customer_id,
          customers.first_name,
          customers.last_name
 ORDER BY order_by_customer DESC;
+
+
+-- 10. Number of products sold:
+SELECT products.product_name,
+       COALESCE(SUM(orders.quantity), 0) AS total_quantity
+FROM products
+LEFT JOIN orders ON products.product_id = orders.product_id
+GROUP BY products.product_id, products.product_name;
+
+-- Use COALESCE to show 0 instead of NULL
+
+
+-- 11. Calculated value per product:
+SELECT products.product_name,
+       COALESCE(SUM(orders.quantity), 0) AS total_ordered_quantity,
+       COALESCE(SUM(products.price * orders.quantity), 0) AS total_value)
+FROM products
+LEFT JOIN orders ON products.product_id = orders.product_id
+GROUP BY products.product_id, products.product_name
+ORDER BY total_value DESC;
+
+-- Use COALESCE to show 0 instead of NULL
+-- SUM calculates the total quantity and value for each product
+
+
+-- 12. Customers with multiple orders:
+SELECT customers.customer_id,
+       customers.first_name,
+       customers.last_name,
+       COUNT(orders.order_id) AS order_by_customer
+FROM customers
+LEFT JOIN orders ON customers.customer_id = orders.customer_id
+GROUP BY customers.customer_id,
+         customers.first_name,
+         customers.last_name
+HAVING order_by_customer > 1;
+
+-- Use HAVING to filter customers with more than one order
+
+
+-- 13. Customers without orders:
+SELECT customers.customer_id,
+       customers.first_name,
+       customers.last_name
+FROM customers
+LEFT JOIN orders ON customers.customer_id = orders.customer_id
+WHERE orders.customer_id is NULL;
+
+-- LEFT JOIN and IS NULL to find customers without orders.
+
+
+-- 14. Products without orders:
+SELECT products.product_id,
+       products.product_name
+FROM products
+LEFT JOIN orders ON products.product_id = orders.product_id
+WHERE orders.product_id IS NULL;
+
+
+-- 15. Exploration task:
+SELECT customers.first_name,
+       customers.last_name,
+       SUM(products.price * orders.quantity) AS total_value
+FROM customers
+JOIN orders ON customers.customer_id = orders.customer_id
+JOIN products ON orders.product_id = products.product_id
+GROUP BY customers.customer_id,
+         customers.first_name,
+         customers.last_name
+ORDER BY total_value DESC
+LIMIT 1;
+
+-- Use JOIN to connect customers, products and orders.
+-- SUM calculates the total order value for each customer.
+-- ORDER BY and LIMIT 1 show the customer with highest value.
