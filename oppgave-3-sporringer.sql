@@ -235,3 +235,87 @@ FROM orders
 INNER JOIN customers ON orders.customer_id = customers.customer_id
 INNER JOIN products ON orders.product_id = products.product_id
 WHERE orders.customer_id = 9;
+
+
+-- 4. Price change
+-- Find the products in Accessories and show the planned price change:
+SELECT product_name,
+       category,
+       price,
+       price * 1.08 AS new_price
+FROM products
+WHERE category = 'Accessories';
+
+-- New price, using UPDATE:
+UPDATE products
+SET price = price * 1.08
+WHERE category = 'Accessories';
+
+-- Check the new prices:
+SELECT product_name,
+       category,
+       price
+FROM products
+WHERE category = 'Accessories';
+
+
+-- 5. Refill stock
+-- Find the products with less than 15 in stock and show planned stock:
+SELECT product_name,
+       stock,
+       stock + 20 AS new_stock
+FROM products
+WHERE stock < 15;
+
+-- Refill stock with 20 units, using UPDATE:
+UPDATE products
+SET stock = stock + 20
+WHERE stock < 15;
+
+-- Check the new stock:
+SELECT product_name,
+       stock
+FROM products
+WHERE product_name IN ('Laptop Pro 15', '27-inch monitor', 'Bluetooth speaker', 'Docking station', 'External SSD 2TB');
+
+
+-- 6. Change several values
+-- Find the product and product_id:
+SELECT product_name,
+       price,
+       product_id,
+       stock
+FROM products
+WHERE product_name = 'Gaming headset';
+
+-- Update price on Gaming headset and increase stock with 10 units:
+UPDATE products
+SET stock = stock + 10,
+    price = price * 1.15
+WHERE product_id = 7;
+
+-- Check the new price and stock for Gaming headset:
+SELECT product_name, price, stock
+FROM products
+WHERE product_id = 7;
+
+
+-- 7. Update order status
+-- Find the products with status "Shipped", registered before 10. August 2025.
+SELECT order_id, order_date, status
+FROM orders
+WHERE status = 'Shipped'
+    AND order_date < '2025-08-10';
+
+-- Update status:
+UPDATE orders
+SET status = 'Delivered'
+WHERE status = 'Shipped'
+    AND order_date < '2025-08-10;'
+
+-- Check the updated status for order_id 13 and 14:
+SELECT order_id, order_date, status
+FROM orders
+WHERE order_id IN (13, 14);
+
+
