@@ -173,3 +173,65 @@ LIMIT 1;
 -- Use JOIN to connect customers, products and orders.
 -- SUM calculates the total order value for each customer.
 -- ORDER BY and LIMIT 1 show the customer with highest value.
+
+
+-- TASK 4 INSERT, UPDATE, DELETE AND TRANSACTIONS
+
+--1. Register a new customer
+INSERT INTO customers (first_name,last_name,email,city, registered_date)
+VALUES ('Henrik',
+        'Solberg',
+        'henrik.solberg@example.com',
+        'Lillehammer',
+        '2026-10-22');
+
+-- Check the new customer:
+SELECT first_name, last_name, city, email, registred_date
+FROM customers
+WHERE email = 'henrik.solberg@example.com';
+
+-- Use WHERE because the email is unique for each customer
+
+
+-- 2. Register several products
+INSERT INTO products (product_name, category, price, stock)
+VALUES ('USB-C cable', 'Accessories', 199, 50),
+       ('Docking station', 'Accessories', 1899, 12),
+       ('External SSD 2TB', 'Storage', 1999, 8);
+
+-- Check the products:
+-- Use IN to find the new products
+SELECT product_name, category, price, stock
+FROM products
+WHERE product_name IN ('USB-C cable', 'Docking station', 'External SSD 2TB');
+
+
+-- 3. Register new orders
+-- customer_id is 9:
+SELECT customer_id
+FROM customers
+WHERE email = 'henrik.solberg@example.com'
+
+-- product_id is:
+-- USB-C cable: 11
+-- Docking station: 12
+-- External SSD 2Tb: 13
+SELECT product_name, product_id
+FROM products
+WHERE product_name IN ('Docking station', 'USB-C cable', 'External SSD 2TB');
+
+-- Register new orders
+INSERT INTO orders (customer_id, product_id, quantity, order_date, status)
+VALUES (9, 11, 2, '2026-10-23', 'Processing'),
+       (9, 12, 1, '2026-10-23', 'Processing'),
+       (9, 13, 1, '2026-10-23', 'Processing');
+
+-- Check the new orders:
+SELECT customers.first_name,
+       customers.last_name,
+       products.product_name,
+       orders.quantity
+FROM orders
+INNER JOIN customers ON orders.customer_id = customers.customer_id
+INNER JOIN products ON orders.product_id = products.product_id
+WHERE orders.customer_id = 9;
