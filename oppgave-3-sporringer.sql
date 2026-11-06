@@ -319,3 +319,61 @@ FROM orders
 WHERE order_id IN (13, 14);
 
 
+-- 8. Create and delete test data
+-- Create test customer:
+INSERT INTO customers(first_name, last_name, email, city, registered_date)
+VALUES ('Charlie', 'Test', 'charlie@test.com', 'Bergen', '2026-10-29');
+
+-- Check customer
+SELECT *
+FROM customers
+WHERE email = 'charlie@test.com';
+-- customer_id 10
+
+-- Create test product
+INSERT INTO products (product_name, category, price, stock)
+VALUES ('USB Hub', 'Accessories', 149.00, 10);
+
+-- Check test product
+SELECT *
+FROM products
+WHERE product_name = 'USB Hub';
+-- product_id 14
+
+-- Create test order
+INSERT INTO orders (customer_id, product_id, quantity, order_date, status)
+VALUES (10, 14, 1, '2026-11-06', 'Processing');
+
+-- Check test order
+SELECT *
+FROM orders
+WHERE customer_id = 10
+	AND product_id = 14;
+-- order_id 22
+
+-- Delete test order
+DELETE FROM orders
+WHERE order_id = 22;
+
+-- Delete test product
+DELETE FROM products
+WHERE product_id = 14;
+
+-- Delete test customer
+DELETE FROM customers
+WHERE customer_id = 10;
+
+-- Check deleted test data
+SELECT *
+FROM orders
+WHERE order_id = 22;
+
+SELECT *
+FROM products
+WHERE product_id = 14;
+
+SELECT *
+FROM customers
+WHERE customer_id = 10;
+-- Delete the order first because it is linked to the customer and product.
+-- Then delete the product and customer to avoid problems with foreign keys.
