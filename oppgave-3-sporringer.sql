@@ -377,3 +377,42 @@ FROM customers
 WHERE customer_id = 10;
 -- Delete the order first because it is linked to the customer and product.
 -- Then delete the product and customer to avoid problems with foreign keys.
+
+
+-- 9. Use a transaction
+-- Check stock for product_id 11, USB-C cable, before transaction
+SELECT product_id, product_name, stock
+FROM products
+WHERE product_id = 11;
+-- stock: 50
+
+-- Start transaction
+START TRANSACTION;
+
+-- Create new order for customer_id 9
+INSERT INTO orders (customer_id, product_id, quantity, order_date, status)
+VALUES (9, 11, 2, '2026-11-06', 'Processing');
+
+-- Update stock
+UPDATE products
+SET stock = stock - 2
+WHERE product_id = 11
+  AND stock >= 2;
+
+-- check stock before commit (48)
+SELECT product_id, product_name, stock
+FROM products
+WHERE product_id = 11;
+
+-- check order before commit, new order: order_id 23
+SELECT *
+FROM orders
+WHERE customer_id = 9
+  AND product_id = 11
+  AND order_date = '2026-11-06';
+-- order OK
+
+COMMIT;
+
+-- ROLLBACK would undo both changes if something went wrong before COMMIT.
+-- Transactions are useful because the order and stock update belong together.
